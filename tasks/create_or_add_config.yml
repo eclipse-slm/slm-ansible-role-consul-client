@@ -29,17 +29,17 @@
     status_code: 200,404
   register: app_config_consul_response
 
+# Reset first: set_fact persists across calls, so an app without config would otherwise get the previous app's config
+- name: "CONSUL_CLIENT | Reset app_config_consul"
+  ansible.builtin.set_fact:
+    app_config_consul: {}
+
 - name: "CONSUL_CLIENT | Extract config from Consul response (if exists)"
   when:
     - (app_config_consul_response.json is defined) and (app_config_consul_response.json | length > 0)
     - ((app_config_consul_response.json | first).Value is defined) and ((app_config_consul_response.json | first).Value | length > 0)
   ansible.builtin.set_fact:
     app_config_consul: "{{ (app_config_consul_response.json | first).Value | b64decode | from_yaml }}"
-
-- name: "CONSUL_CLIENT | Set default to app_config_consul if response is empty"
-  when: (app_config_consul is not defined)
-  ansible.builtin.set_fact:
-    app_config_consul: {}
 
 - name: "CONSUL_CLIENT | Combine existing config in Consul with config values that should be created or updated"
   ansible.builtin.set_fact:
