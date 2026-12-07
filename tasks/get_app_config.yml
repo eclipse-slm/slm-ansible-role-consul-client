@@ -52,5 +52,5 @@
   ansible.builtin.set_fact:
     app_configs: "{{ app_configs | default({}) | combine(
       { 
-        _app_name: app_config_consul | from_yaml
+        _app_name: app_config_consul
       }, recursive=true) }}"
