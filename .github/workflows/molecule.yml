@@ -34,7 +34,7 @@ jobs:
 
       # ansible-core of the default execution environment of the ansible_service (ee-base 2.22-*)
       - name: Install Ansible and Molecule
-        run: pip install 'ansible-core~=2.22.0' molecule requests
+        run: pip install 'ansible-core~=2.22.0' molecule requests jmespath
 
       - name: molecule test -s ${{ matrix.scenario }}
         working-directory: ${{ github.event.repository.name }}

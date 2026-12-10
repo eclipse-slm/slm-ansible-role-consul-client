@@ -2,6 +2,8 @@
 collections:
   - name: community.docker
     version: ">=3.10.4"
+  # json_query in molecule_docker (needs the Python package jmespath)
+  - name: community.general
 
 roles:
   - name: molecule_docker
