@@ -5,7 +5,7 @@
   hosts: molecule-consul
   gather_facts: false # Quicker, if you do not need facts
   vars_files:
-    - env.yml
+    - ../default/env.yml
     - vars/main.yml
   tasks:
     - name: VERIFY | REGISTER_SERVICE
@@ -40,7 +40,7 @@
       block:
         - name: Get App Config from Role
           ansible.builtin.include_role:
-            name: consul-client
+            name: ../../../slm-ansible-role-consul-client
             tasks_from: get_app_config
           vars:
             _app_name: "{{ consul_service_name }}"

@@ -11,7 +11,7 @@
   tasks:
     - name: Apply role | REGISTER_SERVICE
       ansible.builtin.include_role:
-        name: consul-client
+        name: ../../../slm-ansible-role-consul-client
         tasks_from: register_service
       vars:
         _service_name: "{{ consul_service_name }}"
@@ -20,7 +20,7 @@
 
     - name: Apply role | CREATE_OR_ADD_CONFIG
       ansible.builtin.include_role:
-        name: consul-client
+        name: ../../../slm-ansible-role-consul-client
         tasks_from: create_or_add_config
       vars:
         _app_name: "{{ consul_service_name }}"
@@ -36,14 +36,14 @@
 
     - name: Apply role | STORE_APP_CONFIG
       ansible.builtin.include_role:
-        name: consul-client
+        name: ../../../slm-ansible-role-consul-client
         tasks_from: store_app_config
       vars:
         _app_name: "{{ consul_service_name }}"
 
     # - name: Apply role under test | CREATE_ROLE
     #   ansible.builtin.include_role:
-    #     name: consul-client
+    #     name: ../../../slm-ansible-role-consul-client
     #     tasks_from: create_role
     #   vars:
     #     _role_name: "{{ consul_role_name }}"

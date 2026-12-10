@@ -1,0 +1,44 @@
+# Molecule tests (molecule/all, molecule/app_config): starts a Consul server in dev mode as a container next to the
+# runner and runs the role's tasks against its API from localhost.
+name: Molecule
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # weekly (Sunday 22:00 Berlin time): detects breakage caused by updated images, collections or ansible-core
+    - cron: '0 22 * * 0'
+      timezone: Europe/Berlin
+
+permissions:
+  contents: read
+
+jobs:
+  molecule:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [all, app_config]
+    steps:
+      # The scenarios include the role by its relative path ../../../<repository name>
+      - uses: actions/checkout@v5
+        with:
+          path: ${{ github.event.repository.name }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      # ansible-core of the default execution environment of the ansible_service (ee-base 2.22-*)
+      - name: Install Ansible and Molecule
+        run: pip install 'ansible-core~=2.22.0' molecule requests
+
+      - name: molecule test -s ${{ matrix.scenario }}
+        working-directory: ${{ github.event.repository.name }}
+        run: molecule test -s ${{ matrix.scenario }}
+        env:
+          ANSIBLE_FORCE_COLOR: '1'
+          PY_COLORS: '1'
