@@ -6,6 +6,7 @@
       - (_config is defined) and (_config|length > 0)      # Config which should be added
 
 - name: "CONSUL_CLIENT | Add config to variable app_configs['{{ _app_name }}']"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     app_configs: "{{ app_configs | default({}) | combine(
     { 

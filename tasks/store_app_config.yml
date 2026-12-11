@@ -9,6 +9,7 @@
       - (_app_name is defined) and (_app_name|length > 0)                                       # Name of the app for which the config should be get
 
 - name: "CONSUL_CLIENT | Store app config in Consul"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   community.general.consul_kv:
     scheme: "{{ ENV.CONSUL.SCHEME.INTERNAL }}"
     host: "{{ ENV.CONSUL.HOST.INTERNAL }}"

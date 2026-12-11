@@ -20,6 +20,7 @@
     __consul_kv_path: "config/{{ _app_name }}/data"
 
 - name: "CONSUL_CLIENT | Check if config exists in Consul at '{{ __consul_kv_path }}'"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.uri:
     url: "{{ ENV.CONSUL.SCHEME.INTERNAL }}://{{ ENV.CONSUL.HOST.INTERNAL }}:{{ ENV.CONSUL.PORT.INTERNAL }}/v1/kv/{{ __consul_kv_path }}"
     method: GET
@@ -35,6 +36,7 @@
     app_config_consul: {}
 
 - name: "CONSUL_CLIENT | Extract config from Consul response (if exists)"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   when:
     - (app_config_consul_response.json is defined) and (app_config_consul_response.json | length > 0)
     - ((app_config_consul_response.json | first).Value is defined) and ((app_config_consul_response.json | first).Value | length > 0)
@@ -42,10 +44,12 @@
     app_config_consul: "{{ (app_config_consul_response.json | first).Value | b64decode | from_yaml }}"
 
 - name: "CONSUL_CLIENT | Combine existing config in Consul with config values that should be created or updated"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     _config_combined: "{{ (app_config_consul | combine(_config, recursive=true)) | default({}) }}"
 
 - name: "CONSUL_CLIENT | Store config in Consul to '{{ __consul_kv_path }}'"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   community.general.consul_kv:
     host: "{{ ENV.CONSUL.HOST.INTERNAL }}"
     port: "{{ ENV.CONSUL.PORT.INTERNAL }}"
@@ -54,6 +58,7 @@
     value: "{{ _config_combined | to_yaml }}"
 
 - name: "CONSUL_CLIENT | Add config to variable app_configs['{{ _app_name }}']"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     app_configs: "{{ app_configs | default({}) | combine(
     { 
